@@ -1,0 +1,12 @@
+# Binaries and test output
+*.test
+*.out
+coverage.out
+# Downloaded documents from the examples
+*.pdf
+*.xml
+*.html
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store

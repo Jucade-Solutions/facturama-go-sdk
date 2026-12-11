@@ -1,0 +1,9 @@
+// Code generated from the Facturama .NET SDK (Facturama/Models). DO NOT EDIT BY HAND.
+
+package models
+
+// FiscalRegimenCatalog corresponds to the C# class FiscalRegimenCatalog.
+type FiscalRegimenCatalog struct {
+	Natural bool `json:"Natural"`
+	Moral   bool `json:"Moral"`
+}
