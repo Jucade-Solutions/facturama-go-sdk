@@ -92,6 +92,21 @@ Las llamadas son síncronas. Para ejecutarlas en paralelo usa goroutines.
 
 Los modelos están en el paquete `models` y conservan los nombres de propiedad y de JSON del SDK de .NET. Las clases con el mismo nombre en distintos namespaces llevan prefijo: por ejemplo `models.ResponseCfdi` (respuesta) frente a `models.Cfdi` (petición), o `models.PayrollIssuer` frente a `models.ForeignTradeIssuer`.
 
+- La herencia de clases de .NET se traduce a un struct embebido, cuyos campos se serializan al mismo nivel, igual que las propiedades heredadas. Por ejemplo, `CfdiMulti` (API Multiemisor) hereda de `Cfdi`, `ResponseCsd` de `Csd`, y los catálogos (`CurrencyCatalog`, `ProductOrServiceCatalog`, etc.) de `CatalogViewModel` (`Name`, `Value`):
+
+  ```go
+  cfdi := &models.CfdiMulti{
+  	Cfdi: models.Cfdi{
+  		CfdiType: models.CfdiTypeIngreso,
+  		Receiver: &models.Receiver{Rfc: "XAXX010101000"},
+  		Items:    []*models.Item{ /* ... */ },
+  	},
+  	Issuer: &models.Issuer{Rfc: "EKU9003173C9", FiscalRegime: "601"},
+  }
+  cfdi.Currency = "MXN" // los campos heredados también se usan directamente
+  resp, err := m.Cfdis.Create4(cfdi)
+  ```
+
 - Los campos opcionales son punteros o slices, y se omiten al serializar (`NullValueHandling.Ignore` de .NET).
 - Las fechas `DateTime` se envían sin zona horaria (`datetime.Local`), y `DateTimeOffset` con zona (`datetime.Offset`). Ambos tipos envuelven `time.Time`.
 - Los enums de petición se serializan con su valor `EnumMember` (por ejemplo `models.CfdiTypeIngreso` → `"I"`).

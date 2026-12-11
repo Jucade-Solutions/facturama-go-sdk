@@ -2,6 +2,7 @@
 
 package models
 
-// CountriesCatalog corresponds to the C# class CountriesCatalog.
+// CountriesCatalog corresponds to the C# class CountriesCatalog, which inherits from CatalogViewModel.
 type CountriesCatalog struct {
+	CatalogViewModel
 }

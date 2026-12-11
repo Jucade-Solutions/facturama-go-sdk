@@ -2,8 +2,9 @@
 
 package models
 
-// FiscalRegimenCatalog corresponds to the C# class FiscalRegimenCatalog.
+// FiscalRegimenCatalog corresponds to the C# class FiscalRegimenCatalog, which inherits from CatalogViewModel.
 type FiscalRegimenCatalog struct {
+	CatalogViewModel
 	Natural bool `json:"Natural"`
 	Moral   bool `json:"Moral"`
 }

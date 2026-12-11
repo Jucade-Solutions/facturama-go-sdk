@@ -2,6 +2,7 @@
 
 package models
 
-// ProductOrServiceCatalog corresponds to the C# class ProductOrServiceCatalog.
+// ProductOrServiceCatalog corresponds to the C# class ProductOrServiceCatalog, which inherits from CatalogViewModel.
 type ProductOrServiceCatalog struct {
+	CatalogViewModel
 }

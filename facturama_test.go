@@ -656,3 +656,67 @@ func TestProductionURL(t *testing.T) {
 		t.Fatal("nil API")
 	}
 }
+
+// CfdiMulti inherits from Cfdi in .NET: the Multiemisor payload must carry the
+// receiver, items and the rest of the CFDI fields, plus Issuer and LogoUrl.
+func TestCfdiMultiCarriesInheritedCfdiFields(t *testing.T) {
+	f := newFakeServer(t)
+	m := facturama.NewMultiemisor("usuario", "clave", facturama.WithBaseURL(f.srv.URL))
+
+	cfdi := &models.CfdiMulti{
+		Cfdi: models.Cfdi{
+			CfdiType:        models.CfdiTypeIngreso,
+			ExpeditionPlace: "78000",
+			Receiver:        &models.Receiver{Rfc: "XAXX010101000", Name: "PUBLICO EN GENERAL"},
+			Items:           []*models.Item{{Description: "Servicio", Quantity: 1, UnitPrice: 100, Total: 116}},
+		},
+		Issuer:  &models.Issuer{Rfc: "EKU9003173C9", Name: "ESCUELA KEMPER URGATE", FiscalRegime: "601"},
+		LogoUrl: "https://example.com/logo.png",
+	}
+	cfdi.Currency = "MXN" // promoted field, like the inherited C# property
+
+	_, err := m.Cfdis.Create4(cfdi)
+	mustNoErr(t, err)
+	f.expect(t, "POST /api-lite/4/cfdis")
+
+	var body map[string]any
+	mustNoErr(t, json.Unmarshal([]byte(f.last(t).Body), &body))
+	for _, key := range []string{"Receiver", "Items", "CfdiType", "ExpeditionPlace", "Currency", "Issuer", "LogoUrl"} {
+		if _, ok := body[key]; !ok {
+			t.Errorf("CfdiMulti body is missing %q: %s", key, f.last(t).Body)
+		}
+	}
+	if _, nested := body["Cfdi"]; nested {
+		t.Errorf("inherited fields must be flattened, not nested under \"Cfdi\": %s", f.last(t).Body)
+	}
+	if body["CfdiType"] != "I" {
+		t.Errorf("CfdiType = %v, want I", body["CfdiType"])
+	}
+}
+
+// Response.Csd inherits from Request.Csd and the catalogs inherit from CatalogViewModel.
+func TestInheritedResponseFieldsDecode(t *testing.T) {
+	f := newFakeServer(t)
+	m := facturama.NewMultiemisor("usuario", "clave", facturama.WithBaseURL(f.srv.URL))
+
+	f.body = `{"Rfc":"EKU9003173C9","Certificate":"MIIF","UploadDate":"2026-01-02T03:04:05"}`
+	csd, err := m.Csds.Retrieve("EKU9003173C9")
+	mustNoErr(t, err)
+	if csd.Rfc != "EKU9003173C9" || csd.Certificate != "MIIF" || csd.UploadDate.Year() != 2026 {
+		t.Errorf("ResponseCsd lost inherited fields: %+v", csd)
+	}
+
+	f.body = `[{"Name":"Peso Mexicano","Value":"MXN","Decimals":2,"PrecisionRate":6}]`
+	cur, err := m.Catalogs.Currencies()
+	mustNoErr(t, err)
+	if len(cur) != 1 || cur[0].Name != "Peso Mexicano" || cur[0].Value != "MXN" || cur[0].Decimals != 2 {
+		t.Errorf("CurrencyCatalog lost CatalogViewModel fields: %+v", cur)
+	}
+
+	f.body = `[{"Name":"Pieza","Value":"H87"}]`
+	units, err := m.Catalogs.Units("pieza")
+	mustNoErr(t, err)
+	if len(units) != 1 || units[0].Value != "H87" {
+		t.Errorf("ProductOrServiceCatalog lost CatalogViewModel fields: %+v", units)
+	}
+}

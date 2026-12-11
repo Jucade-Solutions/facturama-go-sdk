@@ -2,6 +2,7 @@
 
 package models
 
-// RelationTypesCatalog corresponds to the C# class RelationTypesCatalog.
+// RelationTypesCatalog corresponds to the C# class RelationTypesCatalog, which inherits from CatalogViewModel.
 type RelationTypesCatalog struct {
+	CatalogViewModel
 }

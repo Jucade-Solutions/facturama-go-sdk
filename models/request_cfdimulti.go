@@ -2,8 +2,9 @@
 
 package models
 
-// CfdiMulti corresponds to the C# class CfdiMulti.
+// CfdiMulti corresponds to the C# class CfdiMulti, which inherits from Cfdi.
 type CfdiMulti struct {
+	Cfdi
 	Issuer  *Issuer `json:"Issuer,omitempty"`
 	LogoUrl string  `json:"LogoUrl,omitempty"`
 }

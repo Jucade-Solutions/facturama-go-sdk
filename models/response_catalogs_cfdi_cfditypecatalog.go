@@ -2,7 +2,8 @@
 
 package models
 
-// CfdiTypeCatalog corresponds to the C# class CfdiTypeCatalog.
+// CfdiTypeCatalog corresponds to the C# class CfdiTypeCatalog, which inherits from CatalogViewModel.
 type CfdiTypeCatalog struct {
+	CatalogViewModel
 	Type string `json:"Type,omitempty"`
 }
