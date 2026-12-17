@@ -713,6 +713,13 @@ func TestInheritedResponseFieldsDecode(t *testing.T) {
 		t.Errorf("CurrencyCatalog lost CatalogViewModel fields: %+v", cur)
 	}
 
+	f.body = `[{"Name":"General de Ley Personas Morales","Value":"601","Natural":false,"Moral":true}]`
+	regs, err := m.Catalogs.FiscalRegimens()
+	mustNoErr(t, err)
+	if len(regs) != 1 || regs[0].Value != "601" || regs[0].Name == "" || regs[0].Natural || !regs[0].Moral {
+		t.Errorf("FiscalRegimenCatalog lost Natural/Moral or CatalogViewModel fields: %+v", regs)
+	}
+
 	f.body = `[{"Name":"Pieza","Value":"H87"}]`
 	units, err := m.Catalogs.Units("pieza")
 	mustNoErr(t, err)

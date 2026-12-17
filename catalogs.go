@@ -57,9 +57,10 @@ func (s *CatalogService) CfdiUses(rfc string) ([]*models.UseCfdiCatalog, error) 
 	return catalogList[models.UseCfdiCatalog](s, "CfdiUses", catalogQuery(rfc))
 }
 
-// FiscalRegimens returns the fiscal regimes catalog (RegimenFiscal).
-func (s *CatalogService) FiscalRegimens() ([]*models.CatalogViewModel, error) {
-	return catalogList[models.CatalogViewModel](s, "FiscalRegimens", nil)
+// FiscalRegimens returns the fiscal regimes catalog (RegimenFiscal), with whether
+// each regime applies to personas físicas (Natural) and morales (Moral).
+func (s *CatalogService) FiscalRegimens() ([]*models.FiscalRegimenCatalog, error) {
+	return catalogList[models.FiscalRegimenCatalog](s, "FiscalRegimens", nil)
 }
 
 // CfdiTypes returns the CFDI types catalog (TipoDeComprobante).
